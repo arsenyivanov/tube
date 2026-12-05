@@ -46,12 +46,13 @@ for model in LLaDA2.0-mini Ling-mini-2.0; do
 done
 ```
 
-For LM1B, place each checkpoint under `checkpoints/lm1b/`:
+Place the LM1B checkpoint files at the paths below. The commands above populate the LLaDA2 and Ling directories.
 
-| Models | Files relative to `checkpoints/lm1b/` |
+| Models | Paths relative to `checkpoints/` |
 | --- | --- |
-| ARM and BD3-LM trained for this paper | `ar/best.ckpt`, `bd3lm_bs4/best.ckpt`, `bd3lm_bs8/best.ckpt`, `bd3lm_bs16/best.ckpt` |
-| [rev_udm checkpoints](https://github.com/samsongourevitch/rev_udm#revisited-uniform-diffusion-models) | `udm/udlm_elbo_mean.ckpt`, `audm/audlm_elbo_mean.ckpt`, `mdm_revudm/mdlm_elbo_mean.ckpt` |
+| ARM and BD3-LM trained for this paper | `lm1b/ar/best.ckpt`, `lm1b/bd3lm_bs4/best.ckpt`, `lm1b/bd3lm_bs8/best.ckpt`, `lm1b/bd3lm_bs16/best.ckpt` |
+| Uniform Diffusion [rev_udm checkpoints](https://github.com/samsongourevitch/rev_udm#revisited-uniform-diffusion-models) | `lm1b/udm/udlm_elbo_mean.ckpt`, `lm1b/audm/audlm_elbo_mean.ckpt`, `lm1b/mdm_revudm/mdlm_elbo_mean.ckpt` |
+| LLaDA2.0-mini and Ling-mini-2.0 (OWT) | `llada2/LLaDA2.0-mini/`, `llada2/Ling-mini-2.0/` |
 
 ```bash
 python prepare_data.py --datasets owt lm1b
@@ -71,8 +72,10 @@ for dataset in owt lm1b; do
   done
 done
 
-# Full-sequence models: 100 sequences per experiment
+# Full-sequence MDLM on OWT
 python collect_likelihoods.py --model mdlm --dataset owt --n-seq 100 --gpus "$gpus"
+
+# Uniform diffusion experiments on LM1B: UDM, AUDM, and the MDM baseline on LM1B
 for model in udm audm mdm_revudm; do
   python collect_likelihoods.py --model "$model" --dataset lm1b --n-seq 100 --gpus "$gpus"
 done
@@ -87,10 +90,10 @@ done
 
 | Notebook | What it computes |
 | --- | --- |
-| [bd3lm.ipynb](notebooks/bd3lm.ipynb) | ARM perplexity and BD3-LM likelihood bounds on OWT and LM1B, with exact likelihoods for block sizes 4 and 8. |
-| [llada2.ipynb](notebooks/llada2.ipynb) | LLaDA2 perplexity bounds on OWT, the Ling ARM baseline, and the effect of the sampling budget (Table 4, Figure 3). |
-| [mdlm.ipynb](notebooks/mdlm.ipynb) | MDLM perplexity bounds on OWT for AO-ARM and for MDM with 128 or 512 function evaluations (Table 5). |
-| [udlm.ipynb](notebooks/udlm.ipynb) | TUBE, ELBO_K, and ELBO perplexity estimates for UDM, AUDM, and MDM on LM1B (Table 8). |
+| [bd3lm.ipynb](notebooks/bd3lm.ipynb) | ARM perplexity and BD3-LM likelihood bounds on OWT and LM1B, with exact likelihoods for block sizes 4 and 8 by dynamical programming. |
+| [llada2.ipynb](notebooks/llada2.ipynb) | LLaDA2 perplexity bounds on OWT, the Ling ARM baseline, and ablation on sampling orderings. |
+| [mdlm.ipynb](notebooks/mdlm.ipynb) | MDLM perplexity bounds on OWT for AO-ARM and for MDM samplings. |
+| [udlm.ipynb](notebooks/udlm.ipynb) | UDM, AUDM, and MDM perplexity bounds on LM1B. |
 
 ## Citing
 
