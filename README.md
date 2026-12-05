@@ -17,7 +17,11 @@
 </div>
 
 ## News
-- **[2026-09]** Our paper is accepted in [NeurIPS](https://neurips.cc/) 2026 Main Track Conference
+
+- **[2026-12]** We released the [TUBE code and experiment notebooks](https://github.com/arsenyivanov/tube).
+- **[2026-09]** Our paper was accepted to the [NeurIPS 2026 Main Track Conference](https://neurips.cc/Conferences/2026).
+- **[2026-06]** Our paper was accepted to the [SPIGM](https://spigmworkshop2026.github.io/) and [FoGen](https://fdgm-workshop.github.io/FDGM_ICML2026/) workshops at ICML 2026.
+- **[2026-06]** Our paper is available on [arXiv](https://arxiv.org/abs/2605.24292).
 
 ## Official Code Repository
 
