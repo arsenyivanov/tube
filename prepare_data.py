@@ -91,7 +91,7 @@ def main():
             rows = len(datasets.load_from_disk(str(out / fn)))
             print(f"[{ds}] {fn}: {rows} rows x {length} tokens ({time.time() - t0:.0f}s)", flush=True)
 
-        if ds == "owt":
+        if ds == "owt" and LLADA2_TOKENIZER.exists():
             prepare_llada2(out)
 
         # clear directory space from not useful cache files after loading datasets
