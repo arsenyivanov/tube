@@ -39,7 +39,11 @@
 conda create -n tube python=3.11 -y
 conda activate tube
 python -m pip install -r requirements.txt
+```
 
+**OWT checkpoints**
+
+```bash
 hf download kuleshov-group/ar-noeos-owt --local-dir checkpoints/owt/ar
 hf download kuleshov-group/mdlm-owt --local-dir checkpoints/owt/mdlm
 for size in 4 8 16; do
@@ -50,13 +54,24 @@ for model in LLaDA2.0-mini Ling-mini-2.0; do
 done
 ```
 
-Place the LM1B checkpoint files at the paths below. The commands above populate the LLaDA2 and Ling directories.
+**LM1B checkpoints**
+
+Download all eight models from [ArsenyIvanov/TUBE-LM1B](https://huggingface.co/ArsenyIvanov/TUBE-LM1B):
+
+```bash
+hf download ArsenyIvanov/TUBE-LM1B --include '*.ckpt' --local-dir checkpoints/lm1b
+```
+
+**Checkpoint locations**
 
 | Models | Paths relative to `checkpoints/` |
 | --- | --- |
 | ARM and BD3-LM trained for this paper | `lm1b/ar/best.ckpt`, `lm1b/bd3lm_bs4/best.ckpt`, `lm1b/bd3lm_bs8/best.ckpt`, `lm1b/bd3lm_bs16/best.ckpt` |
+| Full-sequence MDLM (LM1B) | `lm1b/mdlm/72-1000000.ckpt` |
 | Uniform Diffusion [rev_udm checkpoints](https://github.com/samsongourevitch/rev_udm#revisited-uniform-diffusion-models) | `lm1b/udm/udlm_elbo_mean.ckpt`, `lm1b/audm/audlm_elbo_mean.ckpt`, `lm1b/mdm_revudm/mdlm_elbo_mean.ckpt` |
 | LLaDA2.0-mini and Ling-mini-2.0 (OWT) | `llada2/LLaDA2.0-mini/`, `llada2/Ling-mini-2.0/` |
+
+**Prepare the evaluation data**
 
 ```bash
 python prepare_data.py --datasets owt lm1b
