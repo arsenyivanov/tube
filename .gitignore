@@ -1,1 +1,11 @@
+/data/*
+!/data/.gitkeep
+/checkpoints/
+/banks/*
+!/banks/.gitkeep
+/outputs/
+/logs/
 __pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.ckpt

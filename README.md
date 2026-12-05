@@ -27,13 +27,70 @@
 
 **Overview of TUBE.** *Left:* the log-likelihood of masked / any-order diffusion models is intractable, as it marginalizes over all latent generation orders. *Right:* TUBE is a tractable upper bound that, together with the ELBO, two-sidedly localizes the true log-likelihood, ELBO(x) ≤ log p(x) ≤ TUBE(x).
 
-## Abstract
+## Reproducing the experiments
 
-Log-likelihood is a standard metric for evaluating generative models. Unfortunately, in contrast to autoregressive models (ARMs), discrete diffusion models generally do not admit exact computation of this quantity. Existing evaluations, therefore, rely on the evidence lower bound (ELBO), leaving unclear how much higher the true value may be. We address this by introducing the **Tangent Upper Bound on Evidence (TUBE)**, a variational upper bound on log-likelihood that admits an unbiased Monte Carlo estimator. Our TUBE extends across latent-variable models, including masked diffusion models (MDMs), any-order ARMs (AO-ARMs), and block variants of both. Applied to block MDMs and block AO-ARMs, TUBE reveals our key empirical finding that these models lie strictly below the exact ARM baseline, showing that ARMs still dominate in likelihood.
+### 1. Prepare the checkpoints and evaluation data
 
-## Code
+```bash
+conda create -n tube python=3.11 -y
+conda activate tube
+python -m pip install -r requirements.txt
 
-⏳ Code will be released soon.
+hf download kuleshov-group/ar-noeos-owt --local-dir checkpoints/owt/ar
+hf download kuleshov-group/mdlm-owt --local-dir checkpoints/owt/mdlm
+for size in 4 8 16; do
+  hf download "kuleshov-group/bd3lm-owt-block_size${size}" --local-dir "checkpoints/owt/bd3lm_bs${size}"
+done
+for model in LLaDA2.0-mini Ling-mini-2.0; do
+  hf download "inclusionAI/$model" --local-dir "checkpoints/llada2/$model"
+done
+```
+
+For LM1B, place each checkpoint under `checkpoints/lm1b/`:
+
+| Models | Files relative to `checkpoints/lm1b/` |
+| --- | --- |
+| ARM and BD3-LM trained for this paper | `ar/best.ckpt`, `bd3lm_bs4/best.ckpt`, `bd3lm_bs8/best.ckpt`, `bd3lm_bs16/best.ckpt` |
+| [rev_udm checkpoints](https://github.com/samsongourevitch/rev_udm#revisited-uniform-diffusion-models) | `udm/udlm_elbo_mean.ckpt`, `audm/audlm_elbo_mean.ckpt`, `mdm_revudm/mdlm_elbo_mean.ckpt` |
+
+```bash
+python prepare_data.py --datasets owt lm1b
+```
+
+### 2. Collect log-likelihoods
+
+The collector creates `banks/` on the first run. Set `gpus` to the GPU IDs you want to use (for example, `0,1,2,3`).
+
+```bash
+gpus=0
+
+# ARM and BD3-LM on OWT and LM1B
+for dataset in owt lm1b; do
+  for model in ar bd3lm_bs4 bd3lm_bs8 bd3lm_bs16; do
+    python collect_likelihoods.py --model "$model" --dataset "$dataset" --gpus "$gpus"
+  done
+done
+
+# Full-sequence models: 100 sequences per experiment
+python collect_likelihoods.py --model mdlm --dataset owt --n-seq 100 --gpus "$gpus"
+for model in udm audm mdm_revudm; do
+  python collect_likelihoods.py --model "$model" --dataset lm1b --n-seq 100 --gpus "$gpus"
+done
+
+# LLaDA2 and its Ling ARM baseline on OWT
+for model in llada2_mini ling_mini; do
+  python collect_likelihoods.py --model "$model" --dataset owt --gpus "$gpus"
+done
+```
+
+### 3. Compute the tables and figures
+
+| Notebook | What it computes |
+| --- | --- |
+| [bd3lm.ipynb](notebooks/bd3lm.ipynb) | ARM perplexity and BD3-LM likelihood bounds on OWT and LM1B, with exact likelihoods for block sizes 4 and 8. |
+| [llada2.ipynb](notebooks/llada2.ipynb) | LLaDA2 perplexity bounds on OWT, the Ling ARM baseline, and the effect of the sampling budget (Table 4, Figure 3). |
+| [mdlm.ipynb](notebooks/mdlm.ipynb) | MDLM perplexity bounds on OWT for AO-ARM and for MDM with 128 or 512 function evaluations (Table 5). |
+| [udlm.ipynb](notebooks/udlm.ipynb) | TUBE, ELBO_K, and ELBO perplexity estimates for UDM, AUDM, and MDM on LM1B (Table 8). |
 
 ## Citing
 
