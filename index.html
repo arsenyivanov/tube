@@ -99,16 +99,9 @@
     <video class="promo" autoplay muted loop playsinline preload="auto" poster="static/tube_promo_poster.jpg">
       <source src="static/tube_promo_web.mp4" type="video/mp4">
     </video>
-  </div>
-</section>
-
-<!-- ===================== TEASER ===================== -->
-<section class="section" style="padding-top:0;">
-  <div class="container has-text-centered teaser is-fluid" style="max-width:1120px;">
-    <img src="static/tube_method_anim2.svg" alt="TUBE method: latent orders, intractable likelihood, and the tangent upper bound">
-    <p class="has-text-grey is-size-6" style="margin-top:0.6rem; max-width:1000px; margin-left:auto; margin-right:auto;">
-      <strong>Overview of TUBE.</strong> <em>Left:</em> the log-likelihood of masked / any-order diffusion models is intractable, because it marginalizes over all latent generation orders $\pi$. <em>Right:</em> the Tangent Upper Bound on Evidence (TUBE) is a tractable, unbiasedly-estimable <em>upper</em> bound that, together with the ELBO, two-sidedly localizes the true log-likelihood, $\;\mathrm{ELBO}(x)\le \log p(x)\le \mathrm{TUBE}_\psi(x)$.
-    </p>
+    <script>
+      (function(){var v=document.querySelector("video.promo");v.muted=true;var p=v.play();if(p&&p.catch){p.catch(function(){v.controls=true;});}v.addEventListener("error",function(){v.controls=true;},true);})();
+    </script>
   </div>
 </section>
 
