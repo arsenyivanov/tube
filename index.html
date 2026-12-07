@@ -40,6 +40,12 @@
     .restable .ub{background:#fadbd8;}
 
     .restable .grp{background:#f7f9fc;font-weight:700;vertical-align:middle;font-size:1.05rem;}
+    .restable .viol{color:#c0392b;}
+    .restable .sep{border-left:2px solid #b8c0cc;}
+    .restable.compact th,.restable.compact td{padding:7px 11px;font-size:0.95rem;}
+    .venue-badge{display:inline-block;margin-top:1rem;padding:0.35rem 1.1rem;border-radius:999px;background:#0F1729;color:#fff;font-weight:600;font-size:1.05rem;letter-spacing:0.02em;}
+    video.promo{display:block;width:100%;max-width:1120px;margin:0 auto;border-radius:12px;box-shadow:0 6px 28px rgba(15,23,41,0.18);background:#F7F5EF;}
+    .takeaway{border-left:4px solid #10846A;background:#eef8f4;padding:0.8rem 1.1rem;border-radius:6px;margin:1.2rem auto;max-width:1050px;}
   </style>
 </head>
 
@@ -67,8 +73,9 @@
         <span class="author-block"><sup>2</sup>Applied AI Institute&nbsp;&nbsp;</span>
         <span class="author-block"><sup>3</sup>HSE University&nbsp;&nbsp;</span>
         <span class="author-block"><sup>4</sup>MIRAI</span>
-        <br><span class="has-text-grey">Accepted at ICML 2026 (SPIGM &amp; FoGen Workshops)</span>
       </div>
+
+      <div class="venue-badge">NeurIPS 2026 &middot; Paris</div>
 
       <!-- Buttons -->
       <div class="buttons is-centered" style="margin-top:1.4rem;">
@@ -78,11 +85,20 @@
         <a class="button is-dark btn-pill" href="https://arxiv.org/abs/2605.24292">
           <span class="icon"><i class="ai ai-arxiv"></i></span><span>arXiv</span>
         </a>
-        <a class="button is-dark btn-pill" href="https://github.com/Arseny5/tube">
+        <a class="button is-dark btn-pill" href="https://github.com/arsenyivanov/tube">
           <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
         </a>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ===================== VIDEO ===================== -->
+<section class="section" style="padding-top:0;">
+  <div class="container is-fluid" style="max-width:1120px;">
+    <video class="promo" autoplay muted loop playsinline preload="auto" poster="static/tube_promo_poster.jpg">
+      <source src="static/tube_promo_web.mp4" type="video/mp4">
+    </video>
   </div>
 </section>
 
@@ -170,79 +186,154 @@
 
 <!-- ===================== RESULTS ===================== -->
 <section class="section">
-  <div class="container" style="max-width:1180px;">
-    <h2 class="title is-3 has-text-centered">Results</h2>
+  <div class="container" style="max-width:1240px;">
+    <h2 class="title is-3 has-text-centered">Results: Block Diffusion vs. ARM</h2>
     <div class="content is-size-5 has-text-justified" style="max-width:1050px;margin:0 auto;">
       <p>
-        We evaluate pretrained <strong>block-diffusion</strong> models (block AO-ARMs and block MDMs) at block sizes $L'\in\{4,8,16\}$.
-        On both OWT and LM1B, in <strong>every configuration</strong> the AO-ARM / MDM perplexity lies
-        <strong>strictly above the exact ARM baseline</strong> &mdash; ARMs still dominate in likelihood
-        across all block sizes and generation regimes. The gap to ARM shrinks as the
-        number of function evaluations (NFE) grows. Among upper estimators, TUBE is the <strong>only
-        bound-preserving</strong> one: TVO and IS-VG-B sit above $\mathrm{ELBO}_K$ once NFE&nbsp;$\ge$&nbsp;2,
-        and CUBO's bias makes it unreliable as well.
+        We evaluate pretrained <strong>BD3-LMs</strong> with block sizes $L'\in\{4,8,16\}$ on OWT, each as a
+        block AO-ARM and as a block MDM, under uniform ($\gamma=0$) and confidence-based ($\gamma\in\{1,\infty\}$)
+        sampling. For $L'\in\{4,8\}$ the exact likelihood is tractable, so the reference column is exact.
+        TUBE never exceeds the reference PPL and is the tightest valid bound in most configurations.
+        TVO$_U$ and IS-VG-B sit above $\mathrm{ELBO}_K$ in every regime with NFE&nbsp;$\ge$&nbsp;2, so they
+        fail to give a reliable bound.
+      </p>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="restable compact">
+        <caption style="caption-side:top;padding:0 0 0.6rem;" class="has-text-grey is-size-6">
+          <strong>Table 2. Test perplexity ($\downarrow$) of BD3-LMs on OWT.</strong>
+          Means over 10 seeds. $\mathrm{ELBO}_K$ is exact for $L'\in\{4,8\}$ (marked =) and a 256-trajectory
+          Monte Carlo bound for $L'=16$ (marked $\le$). At $\gamma=\infty$ the deterministic AO-ARM has a unique
+          trajectory, so TUBE equals the exact DUEL likelihood. Red background marks biased estimators and
+          <span style="color:#c0392b">red text</span> marks values above $\mathrm{ELBO}_K$, which violate the bound.
+          Exact ARM baseline: <strong>17.82</strong> PPL.
+        </caption>
+        <thead>
+          <tr>
+            <th rowspan="3">$L'$</th><th rowspan="3">Regime</th>
+            <th colspan="6">Uniform ($\gamma=0$)</th>
+            <th class="sep" colspan="3">Confidence ($\gamma=1$)</th>
+            <th class="sep" colspan="3">Confidence ($\gamma=\infty$, DUEL)</th>
+          </tr>
+          <tr>
+            <th class="biasedhdr" colspan="3">Biased upper estimators</th>
+            <th class="ourshdr sep">Ours</th><th colspan="2">References</th>
+            <th class="ourshdr sep">Ours</th><th colspan="2">References</th>
+            <th class="ourshdr sep">Ours</th><th colspan="2">References</th>
+          </tr>
+          <tr>
+            <th class="biasedhdr">CUBO$_{\beta=2}$</th><th class="biasedhdr">TVO$_U$</th><th class="biasedhdr">IS-VG-B</th>
+            <th class="ourshdr sep">$\ge$ TUBE</th><th>$\mathrm{ELBO}_K$</th><th>$\le$ ELBO</th>
+            <th class="ourshdr sep">$\ge$ TUBE</th><th>$\mathrm{ELBO}_K$</th><th>$\le$ ELBO</th>
+            <th class="ourshdr sep">$\ge$ TUBE</th><th>$\mathrm{ELBO}_K$</th><th>$\le$ ELBO</th>
+          </tr>
+        </thead>
+        <tbody>
+        <tr><td class="grp" rowspan="4">4</td><td>NFE=1</td><td class="biasedn">97.43</td><td class="biasedn">97.43</td><td class="biasedn">97.43</td><td class="ours sep">97.43</td><td>97.43</td><td>97.43</td><td class="ours sep">97.43</td><td>97.43</td><td>97.43</td><td class="ours sep">97.43</td><td>97.43</td><td>97.43</td></tr>
+        <tr><td>NFE=2</td><td class="biasedn">23.39</td><td class="biasedn viol">26.92</td><td class="biasedn viol">26.58</td><td class="ours sep">24.12</td><td>= 26.48</td><td>43.23</td><td class="ours sep">24.40</td><td>= 26.71</td><td>43.26</td><td class="ours sep">30.12</td><td>= 31.12</td><td>45.37</td></tr>
+        <tr><td>NFE=4</td><td class="biasedn">19.27</td><td class="biasedn viol">21.51</td><td class="biasedn viol">21.35</td><td class="ours sep">20.35</td><td>= 21.28</td><td>29.72</td><td class="ours sep">20.30</td><td>= 21.20</td><td>29.47</td><td class="ours sep">22.23</td><td>= 22.77</td><td>30.27</td></tr>
+        <tr><td>AO-ARM</td><td class="biasedn">17.67</td><td class="biasedn viol">18.74</td><td class="biasedn viol">18.67</td><td class="ours sep">18.42</td><td>= 18.66</td><td>20.88</td><td class="ours sep">18.28</td><td>= 18.50</td><td>20.40</td><td class="ours sep">19.81</td><td>19.81</td><td>19.81</td></tr>
+        <tr><td class="grp" rowspan="5">8</td><td>NFE=1</td><td class="biasedn">218.95</td><td class="biasedn">218.95</td><td class="biasedn">218.95</td><td class="ours sep">218.95</td><td>218.95</td><td>218.95</td><td class="ours sep">218.95</td><td>218.95</td><td>218.95</td><td class="ours sep">218.95</td><td>218.95</td><td>218.95</td></tr>
+        <tr><td>NFE=2</td><td class="biasedn">27.73</td><td class="biasedn viol">32.45</td><td class="biasedn viol">32.37</td><td class="ours sep">27.47</td><td>= 31.63</td><td>62.87</td><td class="ours sep">27.92</td><td>= 32.36</td><td>65.05</td><td class="ours sep">52.51</td><td>= 54.00</td><td>83.20</td></tr>
+        <tr><td>NFE=4</td><td class="biasedn">20.27</td><td class="biasedn viol">23.13</td><td class="biasedn viol">23.07</td><td class="ours sep">21.50</td><td>= 22.77</td><td>36.20</td><td class="ours sep">21.51</td><td>= 22.84</td><td>36.79</td><td class="ours sep">26.60</td><td>= 28.07</td><td>44.69</td></tr>
+        <tr><td>NFE=8</td><td class="biasedn">18.44</td><td class="biasedn viol">20.58</td><td class="biasedn viol">20.53</td><td class="ours sep">19.80</td><td>= 20.39</td><td>27.95</td><td class="ours sep">19.67</td><td>= 20.26</td><td>27.89</td><td class="ours sep">22.46</td><td>= 22.81</td><td>30.97</td></tr>
+        <tr><td>AO-ARM</td><td class="biasedn">17.41</td><td class="biasedn viol">18.82</td><td class="biasedn viol">18.79</td><td class="ours sep">18.55</td><td>= 18.75</td><td>21.84</td><td class="ours sep">18.32</td><td>= 18.50</td><td>21.28</td><td class="ours sep">20.43</td><td>20.43</td><td>20.43</td></tr>
+        <tr><td class="grp" rowspan="6">16</td><td>NFE=1</td><td class="biasedn">392.81</td><td class="biasedn">392.81</td><td class="biasedn">392.81</td><td class="ours sep">392.81</td><td>392.81</td><td>392.81</td><td class="ours sep">392.81</td><td>392.81</td><td>392.81</td><td class="ours sep">392.81</td><td>392.81</td><td>392.81</td></tr>
+        <tr><td>NFE=2</td><td class="biasedn">34.10</td><td class="biasedn viol">38.52</td><td class="biasedn viol">38.87</td><td class="ours sep">25.44</td><td>&le; 37.58</td><td>81.53</td><td class="ours sep">25.84</td><td>&le; 38.79</td><td>85.74</td><td class="ours sep">99.59</td><td>&le; 106.60</td><td>160.19</td></tr>
+        <tr><td>NFE=4</td><td class="biasedn">22.28</td><td class="biasedn viol">24.87</td><td class="biasedn viol">24.93</td><td class="ours sep">20.88</td><td>&le; 24.57</td><td>41.36</td><td class="ours sep">20.68</td><td>&le; 24.80</td><td>43.22</td><td class="ours sep">32.50</td><td>&le; 39.72</td><td>72.97</td></tr>
+        <tr><td>NFE=8</td><td class="biasedn">19.25</td><td class="biasedn viol">21.23</td><td class="biasedn viol">21.24</td><td class="ours sep">19.55</td><td>&le; 21.10</td><td>30.20</td><td class="ours sep">19.35</td><td>&le; 21.01</td><td>30.69</td><td class="ours sep">23.78</td><td>&le; 26.71</td><td>43.07</td></tr>
+        <tr><td>NFE=16</td><td class="biasedn">18.20</td><td class="biasedn viol">19.90</td><td class="biasedn viol">19.90</td><td class="ours sep">18.91</td><td>&le; 19.82</td><td>25.97</td><td class="ours sep">18.67</td><td>&le; 19.58</td><td>25.88</td><td class="ours sep">21.94</td><td>&le; 22.66</td><td>30.96</td></tr>
+        <tr><td>AO-ARM</td><td class="biasedn">17.44</td><td class="biasedn viol">18.85</td><td class="biasedn viol">18.83</td><td class="ours sep">18.37</td><td>&le; 18.80</td><td>22.43</td><td class="ours sep">18.09</td><td>&le; 18.46</td><td>21.84</td><td class="ours sep">20.84</td><td>20.84</td><td>20.84</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="columns is-centered is-vcentered" style="margin-top:1.4rem;max-width:1050px;margin-left:auto;margin-right:auto;">
+      <div class="column is-5">
+        <table class="restable" style="margin:0 auto;">
+          <caption style="caption-side:top;padding:0 0 0.6rem;" class="has-text-grey is-size-6">
+            <strong>Table 3. PPL gap TUBE $-$ ARM</strong> at AO-ARM on OWT (ARM 17.82).
+          </caption>
+          <thead><tr><th>$L'$</th><th>$\gamma=0$</th><th>$\gamma=1$</th><th>$\gamma=\infty$</th></tr></thead>
+          <tbody>
+            <tr><td class="grp">4</td><td>0.60</td><td class="ours">0.46</td><td>1.99</td></tr>
+            <tr><td class="grp">8</td><td>0.72</td><td class="ours">0.49</td><td>2.61</td></tr>
+            <tr><td class="grp">16</td><td>0.55</td><td class="ours">0.27</td><td>3.01</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="column is-7">
+        <div class="content is-size-5 has-text-justified">
+          <p>
+            Since TUBE is a lower bound on the true BD3-LM PPL, the strictly positive gaps
+            TUBE&nbsp;$-$&nbsp;ARM show that the ARM achieves lower PPL in <strong>every configuration</strong>,
+            even in the AO-ARM regime, which yields the smallest gap.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="takeaway is-size-5">
+      <strong>Takeaway.</strong> The AO-ARM/MDM PPL lies strictly above the ARM in every configuration, so ARMs still
+      dominate in likelihood. Uniform sampling performs better at low NFE, stochastic confidence-based sampling
+      generally excels at higher NFE, and greedy sampling consistently underperforms both.
+    </div>
+
+    <figure class="has-text-centered" style="margin-top:1.8rem;">
+      <img src="static/fig_psi_owt.png" alt="Test perplexity of TUBE with different surrogates psi on OWT" style="max-width:1000px; width:100%;">
+      <figcaption class="has-text-grey is-size-6" style="margin-top:0.6rem; max-width:940px; margin-left:auto; margin-right:auto;">
+        <strong>Test perplexity ($\downarrow$) of TUBE with different surrogates $\psi$ on OWT.</strong>
+        ARM and ARM-FT use the exact likelihood of the ARM and of the ARM fine-tuned on $p_{\mathrm{model}}$ samples
+        as $\psi$. Single uses one ordering. $M$ uses the self-surrogate $\psi_M$ from $M$ other orderings, and
+        $M=K$ (green) is the TUBE of Table 2. Error bars are standard deviations over 10 seeds.
+      </figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ===================== LLaDA2 ===================== -->
+<section class="section has-background-light">
+  <div class="container" style="max-width:1180px;">
+    <h2 class="title is-3 has-text-centered">Scaling to LLaDA2.0-mini</h2>
+    <div class="content is-size-5 has-text-justified" style="max-width:1050px;margin:0 auto;">
+      <p>
+        At scale, we evaluate <strong>LLaDA2.0-mini</strong>, a 16B-parameter MoE block diffusion model with
+        1.4B active parameters and block size $L'=32$, against the ARM <strong>Ling-mini-2.0</strong>.
+        Exact likelihood is intractable here, so $\mathrm{ELBO}_K$ over all collected orderings serves as the
+        reference. TUBE yields tight, non-trivial intervals that stay correctly ordered with $\mathrm{ELBO}_K$.
+        At NFE=16 the entire LLaDA2.0-mini interval lies below the exact Ling-mini-2.0 PPL of 21.68,
+        an advantage that the native ELBO alone cannot establish.
       </p>
     </div>
 
     <div style="overflow-x:auto;">
       <table class="restable">
         <caption style="caption-side:top;padding:0 0 0.6rem;" class="has-text-grey is-size-6">
-          <strong>Table 1. Test perplexity ($\downarrow$) on OWT.</strong>
-          $\mathrm{PPL}=\exp(-\log p_{\mathrm{model}}(x))$. Exact ARM baseline: <strong>17.54</strong> PPL.
-          Std over 10 ordering subsets omitted for clarity; Gap $=\mathrm{TUBE}-\mathrm{ARM}>0$ &mdash; the diffusion-LM PPL stays strictly above the ARM baseline.
+          <strong>Table 4. Test perplexity ($\downarrow$) of LLaDA2.0-mini on OWT</strong> with $L'=32$ and 512 orderings per block.
+          Ling-mini-2.0 exact ARM likelihood: <strong>21.68</strong> PPL.
         </caption>
         <thead>
-          <tr>
-            <th rowspan="2">$L'$</th><th rowspan="2">Regime</th>
-            <th class="biasedhdr" colspan="3">Biased upper estimators</th>
-            <th class="ourshdr">Ours</th>
-            <th>References</th>
-            <th rowspan="2">Gap</th>
-          </tr>
-          <tr>
-            <th class="biasedhdr">CUBO$_{\beta=2}$</th><th class="biasedhdr">TVO$_U$</th><th class="biasedhdr">IS-VG-B</th>
-            <th class="ourshdr">TUBE</th>
-            <th>$\mathrm{ELBO}_K$</th>
-          </tr>
+          <tr><th>Regime</th><th class="ourshdr">$\ge$ TUBE (Ours)</th><th>$\le$ $\mathrm{ELBO}_K$</th><th>$\le$ ELBO</th><th>Left-to-right</th></tr>
         </thead>
         <tbody>
-        <tr><td class="grp" rowspan="4">4</td><td>NFE=1</td><td class="biasedn">97.78</td><td class="biased">97.78</td><td class="biased">97.78</td><td class="ours">97.78</td><td>97.78</td><td>80.24</td></tr>
-        <tr><td>NFE=2</td><td class="biasedn">24.34</td><td class="biased">27.68</td><td class="biased">29.11</td><td class="ours">&ge;21.55</td><td>&le;27.40</td><td>4.01</td></tr>
-        <tr><td>NFE=4</td><td class="biasedn">19.78</td><td class="biased">21.89</td><td class="biased">22.52</td><td class="ours">&ge;19.16</td><td>&le;21.63</td><td>1.62</td></tr>
-        <tr><td>AO-ARM</td><td class="biasedn">17.50</td><td class="biased">18.55</td><td class="biased">18.76</td><td class="ours">&ge;17.74</td><td>18.46*</td><td>0.20</td></tr>
-        <tr><td class="grp" rowspan="5">8</td><td>NFE=1</td><td class="biasedn">221.54</td><td class="biased">221.54</td><td class="biased">221.54</td><td class="ours">221.54</td><td>221.54</td><td>204.00</td></tr>
-        <tr><td>NFE=2</td><td class="biasedn">29.04</td><td class="biased">33.41</td><td class="biased">34.95</td><td class="ours">&ge;24.32</td><td>&le;32.63</td><td>6.78</td></tr>
-        <tr><td>NFE=4</td><td class="biasedn">20.90</td><td class="biased">23.54</td><td class="biased">24.15</td><td class="ours">&ge;20.23</td><td>&le;23.25</td><td>2.69</td></tr>
-        <tr><td>NFE=8</td><td class="biasedn">18.85</td><td class="biased">20.83</td><td class="biased">21.17</td><td class="ours">&ge;19.15</td><td>&le;20.67</td><td>1.61</td></tr>
-        <tr><td>AO-ARM</td><td class="biasedn">17.95</td><td class="biased">19.31</td><td class="biased">19.46</td><td class="ours">&ge;18.67</td><td>&le;19.24</td><td>1.13</td></tr>
-        <tr><td class="grp" rowspan="6">16</td><td>NFE=1</td><td class="biasedn">398.63</td><td class="biased">398.63</td><td class="biased">398.63</td><td class="ours">398.63</td><td>398.63</td><td>381.09</td></tr>
-        <tr><td>NFE=2</td><td class="biasedn">35.80</td><td class="biased">39.80</td><td class="biased">41.93</td><td class="ours">&ge;22.50</td><td>&le;38.43</td><td>4.96</td></tr>
-        <tr><td>NFE=4</td><td class="biasedn">22.89</td><td class="biased">25.21</td><td class="biased">25.96</td><td class="ours">&ge;19.03</td><td>&le;24.75</td><td>1.49</td></tr>
-        <tr><td>NFE=8</td><td class="biasedn">19.59</td><td class="biased">21.38</td><td class="biased">21.77</td><td class="ours">&ge;18.44</td><td>&le;21.14</td><td>0.90</td></tr>
-        <tr><td>NFE=16</td><td class="biasedn">18.44</td><td class="biased">19.98</td><td class="biased">20.26</td><td class="ours">&ge;18.22</td><td>&le;19.83</td><td>0.68</td></tr>
-        <tr><td>AO-ARM</td><td class="biasedn">18.08</td><td class="biased">19.39</td><td class="biased">19.56</td><td class="ours">&ge;18.47</td><td>&le;19.30</td><td>0.93</td></tr>
+          <tr><td>NFE=4</td><td class="ours">&ge; 17.42&plusmn;0.07</td><td>&le; 29.40</td><td>&le; 60.40</td><td>&ndash;</td></tr>
+          <tr><td>NFE=16</td><td class="ours">&ge; 15.53&plusmn;0.05</td><td>&le; 20.07</td><td>&le; 32.14</td><td>&ndash;</td></tr>
+          <tr><td>NFE=32</td><td class="ours">&ge; 15.88&plusmn;0.02</td><td>&le; 18.31</td><td>&le; 26.46</td><td>&ndash;</td></tr>
+          <tr><td>AO-ARM</td><td class="ours">&ge; 15.79&plusmn;0.03</td><td>&le; 19.19</td><td>&le; 27.78</td><td>= 20.24</td></tr>
         </tbody>
       </table>
     </div>
 
-    <figure class="has-text-centered" style="margin-top:1.6rem;">
-      <img src="static/fig_ppl_vs_g_owt.png" alt="Test perplexity with different psi choices on OWT" style="max-width:960px; width:100%;">
-      <figcaption class="has-text-grey is-size-6" style="margin-top:0.6rem; max-width:900px; margin-left:auto; margin-right:auto;">
-        <strong>Test perplexity ($\downarrow$) with different $\psi$ choices on OWT.</strong>
-        We report $\mathrm{PPL}=\exp(-\log p_{\mathrm{model}}(x))$. The bar plot reports standard deviations
-        over 10 repeated ordering samples with different random seeds. The dotted gold reference line shows
-        $\mathrm{ELBO}_K$.
-      </figcaption>
-    </figure>
     <figure class="has-text-centered" style="margin-top:1.8rem;">
-      <img src="static/app_per_block.png" alt="Per-block per-token NLL on LM1B" style="max-width:1000px; width:100%;">
+      <img src="static/llada2_budget_owt_ao.svg" alt="Validity of PPL estimators for LLaDA2.0-mini in the AO-ARM regime on OWT" style="max-width:1080px; width:100%; background:#fff; border-radius:8px; padding:0.6rem;">
       <figcaption class="has-text-grey is-size-6" style="margin-top:0.6rem; max-width:940px; margin-left:auto; margin-right:auto;">
-        <strong>Per-block per-token NLL on LM1B.</strong> ARM (dark gray), per-block ELBO (light gray), and
-        TUBE (blue dashed) versus block index $b$, for $L'\in\{4,8,16\}$. Insets zoom on the first four
-        blocks. The ordering $\mathrm{ARM}\le\mathrm{TUBE}_{\psi_{B,K}}\le\mathrm{ELBO}$ holds at every block.
+        <strong>Validity of PPL estimators for LLaDA2.0-mini in the AO-ARM regime on OWT.</strong>
+        Hatched bars exceed $\mathrm{ELBO}_K$ and therefore violate the bound on PPL. Biased estimators break the
+        bound with few Monte Carlo samples, whereas TUBE retains its guarantee in expectation for any sample size.
       </figcaption>
     </figure>
-
   </div>
 </section>
 <!-- ===================== ESTIMATOR COMPARISON ===================== -->
@@ -262,7 +353,7 @@
     <div style="overflow-x:auto;">
       <table class="restable">
         <caption style="caption-side:top;padding:0 0 0.6rem;" class="has-text-grey is-size-6">
-          <strong>Table 2. Estimators for various bounds on log-likelihood for latent-variable models.</strong>
+          <strong>Table 1. Estimators for various bounds on log-likelihood for latent-variable models.</strong>
           Bound-breaking terms are highlighted in red; TUBE&rsquo;s estimator is bound-preserving.
         </caption>
         <thead>
@@ -311,12 +402,12 @@
 <section class="section has-background-light">
   <div class="container" style="max-width:820px;">
     <h2 class="title is-3">BibTeX</h2>
-    <pre>@article{ivanov2026tube,
-  title   = {TUBE: Tangent Upper Bound on Evidence for Discrete Diffusion Language Models},
-  author  = {Ivanov, Arseny and Kholkin, Sergei and Gromadskii, Vladislav and
-             Ksenofontov, Grigoriy and Oseledets, Ivan and Korotin, Alexander},
-  journal = {arXiv preprint arXiv:2605.24292},
-  year    = {2026}
+    <pre>@inproceedings{ivanov2026tube,
+  title     = {TUBE: Tangent Upper Bound on Evidence for Discrete Diffusion Language Models},
+  author    = {Ivanov, Arseny and Kholkin, Sergei and Gromadskii, Vladislav and
+               Ksenofontov, Grigoriy and Oseledets, Ivan and Korotin, Alexander},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2026}
 }</pre>
   </div>
 </section>
