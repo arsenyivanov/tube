@@ -96,12 +96,10 @@
 <!-- ===================== VIDEO ===================== -->
 <section class="section" style="padding-top:0;">
   <div class="container is-fluid" style="max-width:1120px;">
-    <video class="promo" autoplay muted loop playsinline preload="auto" poster="static/tube_promo_poster.jpg">
+    <video class="promo" controls playsinline preload="metadata" poster="static/tube_promo_poster.jpg">
       <source src="static/tube_promo_web.mp4" type="video/mp4">
+      Your browser does not support the video tag.
     </video>
-    <script>
-      (function(){var v=document.querySelector("video.promo");v.muted=true;var p=v.play();if(p&&p.catch){p.catch(function(){v.controls=true;});}v.addEventListener("error",function(){v.controls=true;},true);})();
-    </script>
   </div>
 </section>
 
