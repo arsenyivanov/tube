@@ -29,7 +29,7 @@
 
 ## Official Code Repository
 
-**Overview of TUBE.** *Left:* the log-likelihood of masked / any-order diffusion models is intractable, as it marginalizes over all latent generation orders. *Right:* TUBE is a tractable upper bound that, together with the ELBO, two-sidedly localizes the true log-likelihood, ELBO(x) ≤ log p(x) ≤ TUBE(x).
+**What is TUBE?** Log-likelihood of masked / any-order diffusion models is intractable, as it marginalizes over all latent generation orders. TUBE is a tractable upper bound that, together with the ELBO, two-sidedly localizes the true log-likelihood, ELBO(x) ≤ log p(x) ≤ TUBE(x).
 
 ## Reproducing the experiments
 
