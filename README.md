@@ -14,6 +14,10 @@
 [![arXiv](https://img.shields.io/badge/arXiv-2605.24292-B31B1B?style=flat&logo=arxiv)](https://arxiv.org/abs/2605.24292)
 [![Project Page](https://img.shields.io/badge/🌐_Project_Page-blue?style=flat)](https://arseny5.github.io/tube/)
 
+<p align="center">
+  <img src="assets/method.png" width="88%">
+</p>
+
 </div>
 
 ## News
@@ -24,10 +28,6 @@
 - **[2026-06]** Our paper is available on [arXiv](https://arxiv.org/abs/2605.24292).
 
 ## Official Code Repository
-
-<p align="center">
-  <img src="assets/method.png" width="88%">
-</p>
 
 **Overview of TUBE.** *Left:* the log-likelihood of masked / any-order diffusion models is intractable, as it marginalizes over all latent generation orders. *Right:* TUBE is a tractable upper bound that, together with the ELBO, two-sidedly localizes the true log-likelihood, ELBO(x) ≤ log p(x) ≤ TUBE(x).
 
